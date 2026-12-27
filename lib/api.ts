@@ -77,7 +77,13 @@ class ApiClient {
     if (params?.radius) queryParams.append('radius', params.radius.toString());
     
     const query = queryParams.toString();
-    return this.request(`/api/stations${query ? `?${query}` : ''}`);
+    const data = await this.request(`/api/stations${query ? `?${query}` : ''}`);
+    // The API answers { stations: [...] } and sends averages and counts as text.
+    return (data.stations ?? []).map((s: Station & { avg_rating?: string | number }) => ({
+      ...s,
+      average_rating: Number(s.avg_rating) || undefined,
+      review_count: Number(s.review_count) || undefined,
+    }));
   }
 
   async getStation(id: string): Promise<Station> {
